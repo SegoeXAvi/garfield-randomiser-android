@@ -159,7 +159,7 @@ def main(page: ft.Page):
         results_col.controls = [ft.Text(t("searching"), color=ft.Colors.GREY_400)]
         page.update()
         try:
-            r = requests.get("https://garfield.land", params={"q": q, "limit": 15}, timeout=10)
+            r = requests.get("https://garfield.land/search", params={"q": q, "limit": 15}, timeout=10)
             data = r.json().get("results", [])
             if not data:
                 results_col.controls = [ft.Text(t("no_results"))]
