@@ -29,14 +29,13 @@ jobs:
 
       - name: Build Android APK
         run: |
-          yes | flet build apk --yes \
+          flet build apk --yes \
             --project "GarfieldArchief" \
             --org "nl.segoestudio" \
-            --permissions android.permission.INTERNET android.permission.WRITE_EXTERNAL_STORAGE android.permission.READ_EXTERNAL_STORAGE
+            --permissions photo_library
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: GarfieldArchief-APK
           path: build/apk/*.apk
-
