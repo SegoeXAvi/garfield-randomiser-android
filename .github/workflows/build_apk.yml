@@ -1,0 +1,42 @@
+name: Build Garfield APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Build Android APK
+        run: flet build apk --project "GarfieldArchief" --org "nl.segoestudio"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GarfieldArchief-APK
+          path: build/apk/*.apk
