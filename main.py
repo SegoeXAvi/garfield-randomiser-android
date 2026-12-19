@@ -117,7 +117,7 @@ def main(page: ft.Page):
         state["date"] = new_d
         d_str = new_d.strftime("%Y-%m-%d")
         date_text.value = f"{d_str} ({new_d.strftime('%A')})"
-        strip_img.src = f"https://garfield.land{qual_dd.value}/{d_str}"
+        strip_img.src = f"https://garfield.land/{qual_dd.value}/{d_str}"
         status_text.value = ""
         page.update()
 
