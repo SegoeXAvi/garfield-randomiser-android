@@ -8,14 +8,14 @@ A lightweight, native Android application built entirely in **Python** using [Fl
 
 ## ✨ Features
 
-* **📅 Complete Archive Browser:** Flip day-by-day (`◀ Prev` / `Next ▶`), jump straight to `Today`, or roll a `🎲 Random` strip from any date since **June 19, 1978**.
-* **🖼️ SD & HD Quality Toggle:** Switch seamlessly between **SD (Original)** newspaper scans and **HD (Upscaled)** strips.
-* **🔍 Semantic Archive Search:** Search across decades of Garfield strips by dialogue, characters, or themes (e.g. `lasagna`, `odie`, `monday`, `Spider Claus`) and tap any result to view it immediately.
-* **⬇️ Direct Local Downloads:** Save any strip directly to your Android device at `/sdcard/Download/garfield_comics/YYYY/YYYY-MM-DD.webp`.
-* **🌍 Bilingual UI (English & Dutch):** Instant in-app language switcher supporting **English** (default) and **Nederlands**.
-
+* **📅 Full Archive Browser:** Step day-by-day (`◀ Prev` / `Next ▶`), jump straight to `Today`, or roll a `🎲 Random` strip from any date since **June 19, 1978**.
+* **🗓️ Tappable Calendar Picker:** Tap directly on the displayed date to open a native calendar dialog and jump to any specific day, month, or year.
+* **📦 Full-Year Batch Downloader:** Tap `📦 Year` to open a popup selector and download an entire year of comics at once into `/sdcard/Download/garfield_comics/YYYY/` with a live progress bar.
+* **⬇️ Single-Strip Saver:** Save individual comics directly to your phone's storage in `.webp` format with one tap.
+* **🖼️ SD & HD Quality Toggle:** Switch smoothly between original newspaper scans (`SD`) and upscaled (`HD`) strips.
+* **🔍 Semantic Archive Search:** Search across decades of strips by dialogue, characters, or themes and tap any result to load it immediately.
+* **🌍 Compact Bilingual UI (`EN` / `NL`):** Switch instantly between **English** and **Dutch** from the compact top-right selector.
 ---
-
 ## 📦 Installation (Android)
 
 1. Go to the [**Releases**] page of this repository.
