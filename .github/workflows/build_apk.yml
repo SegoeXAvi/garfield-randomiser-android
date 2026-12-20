@@ -25,13 +25,23 @@ jobs:
       - name: Install dependencies
         run: |
           pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install -r requirements.txt pillow
 
-      - name: Prepare App Icon
+      - name: Prepare Android Adaptive Icon
         run: |
-          mkdir -p assets
-          if [ -f "garf.jpg" ]; then cp garf.jpg assets/icon.jpg; fi
-          if [ -f "assets/garf.jpg" ]; then cp assets/garf.jpg assets/icon.jpg; fi
+          python -c '
+          import os
+          from PIL import Image
+
+          os.makedirs("assets", exist_ok=True)
+          img = Image.open("garf.jpg").convert("RGBA")
+          edge_color = img.getpixel((5, 5))
+          bg = Image.new("RGBA", (1024, 1024), edge_color)
+          inner = img.resize((640, 640), Image.Resampling.LANCZOS)
+          bg.paste(inner, ((1024 - 640) // 2, (1024 - 640) // 2), inner)
+          bg.save("assets/icon.png")
+          bg.save("assets/icon_android.png")
+          '
 
       - name: Build Android APK
         run: |
