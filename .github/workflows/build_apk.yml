@@ -27,15 +27,21 @@ jobs:
           pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Prepare App Icon
+        run: |
+          mkdir -p assets
+          if [ -f "garf.jpg" ]; then cp garf.jpg assets/icon.jpg; fi
+          if [ -f "assets/garf.jpg" ]; then cp assets/garf.jpg assets/icon.jpg; fi
+
       - name: Build Android APK
         run: |
           flet build apk --yes \
-            --project "GarfieldArchief" \
+            --project "GarfieldArchive" \
             --org "nl.segoestudio" \
             --permissions photo_library
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: GarfieldArchief-APK
+          name: GarfieldArchive-APK
           path: build/apk/*.apk
