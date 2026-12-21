@@ -116,24 +116,31 @@ def main(page: ft.Page):
             ft.dropdown.Option("hd", "HD (Upscaled)"),
         ],
     )
-
     def on_date_picked(e):
         if e.control.value:
-            picked = e.control.value.date() if isinstance(e.control.value, datetime) else e.control.value
+            val = e.control.value
+            if isinstance(val, datetime):
+                if val.tzinfo is not None:
+                    val = val.astimezone()
+                picked = val.date()
+            else:
+                picked = val
             update_strip(picked)
 
     date_picker = ft.DatePicker(
-        first_date=datetime(1978, 6, 19),
+        first_date=datetime(1978, 6, 19, 12, 0),
         last_date=datetime.now(),
         on_change=on_date_picked,
     )
     page.overlay.append(date_picker)
 
     def open_date_picker(e):
-        date_picker.value = datetime.combine(state["date"], datetime.min.time())
+        d = state["date"]
+        date_picker.value = datetime(d.year, d.month, d.day, 12, 0)
         date_picker.open = True
         page.update()
 
+    
     date_btn = ft.Container(
         content=ft.Column([date_text, tap_hint_text], spacing=2),
         on_click=open_date_picker,
