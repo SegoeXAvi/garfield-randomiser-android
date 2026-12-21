@@ -7,7 +7,19 @@ import requests
 import flet as ft
 
 START_DATE = date(1978, 6, 19)
-SAVE_DIR = "/sdcard/Download/garfield_comics"
+
+def get_save_dir():
+    for candidate in ["/sdcard/DCIM/garfield_comics", "/sdcard/Pictures/garfield_comics"]:
+        try:
+            os.makedirs(candidate, exist_ok=True)
+            test_file = os.path.join(candidate, ".write_test")
+            with open(test_file, "w") as f:
+                f.write("ok")
+            os.remove(test_file)
+            return candidate
+        except Exception:
+            continue
+    return "/sdcard/DCIM/garfield_comics"
 
 LANGS = {
     "en": {
@@ -47,7 +59,7 @@ LANGS = {
         "next": "Volgende ▶",
         "today": "Vandaag",
         "download": "⬇ Opslaan",
-        "year_dl_btn": "📦 Download Jaar",
+        "year_dl_btn": "📦 Jaar Downloaden",
         "quality": "Kwaliteit",
         "sd": "SD (Origineel)",
         "hd": "HD (Opgeschaald)",
@@ -72,12 +84,10 @@ LANGS = {
     },
 }
 
-
 def main(page: ft.Page):
     page.title = "Garfield Archive"
     page.theme_mode = ft.ThemeMode.DARK
-    page.padding = ft.Padding.only(left=14, right=14, top=36, bottom=20)
-    page.scroll = ft.ScrollMode.AUTO
+    page.padding = 0
 
     state = {"date": date.today(), "lang": "en", "cancel_year": False, "downloading": False}
     t = lambda key: LANGS[state["lang"]][key]
@@ -90,7 +100,7 @@ def main(page: ft.Page):
 
     lang_dd = ft.Dropdown(
         value="en",
-        width=92,
+        width=105,
         dense=True,
         options=[
             ft.dropdown.Option("en", "EN"),
@@ -186,8 +196,19 @@ def main(page: ft.Page):
         page.update()
 
         def worker():
-            target_dir = os.path.join(SAVE_DIR, str(sel_year))
-            os.makedirs(target_dir, exist_ok=True)
+            base_dir = get_save_dir()
+            target_dir = os.path.join(base_dir, str(sel_year))
+            try:
+                os.makedirs(target_dir, exist_ok=True)
+            except Exception as ex:
+                state["downloading"] = False
+                year_start_btn.disabled = False
+                year_dd.disabled = False
+                year_cancel_btn.visible = False
+                year_status.value = f"{t('save_err')}: {ex}"
+                page.update()
+                return
+
             saved_count = 0
 
             for idx, d in enumerate(all_days, start=1):
@@ -321,7 +342,8 @@ def main(page: ft.Page):
         try:
             r = requests.get(url, timeout=15)
             if r.status_code == 200:
-                target_dir = os.path.join(SAVE_DIR, year_str)
+                base_dir = get_save_dir()
+                target_dir = os.path.join(base_dir, year_str)
                 os.makedirs(target_dir, exist_ok=True)
                 file_path = os.path.join(target_dir, f"{d_str}.webp")
                 with open(file_path, "wb") as f:
@@ -375,19 +397,29 @@ def main(page: ft.Page):
     apply_language()
 
     page.add(
-        ft.Row([title_txt, lang_dd], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
-        ft.Row([prev_btn, rnd_btn, next_btn, today_btn], wrap=True),
-        ft.Row([qual_dd, dl_btn, year_btn], wrap=True),
-        date_btn,
-        status_text,
-        ft.Container(content=strip_img, bgcolor=ft.Colors.BLACK, padding=10, border_radius=12),
-        ft.Divider(),
-        search_header,
-        ft.Row([search_input, search_btn]),
-        results_col,
+        ft.SafeArea(
+            content=ft.Container(
+                padding=ft.Padding.symmetric(horizontal=16, vertical=12),
+                content=ft.Column(
+                    [
+                        ft.Row([title_txt, lang_dd], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
+                        ft.Row([prev_btn, rnd_btn, next_btn, today_btn], wrap=True),
+                        ft.Row([qual_dd, dl_btn, year_btn], wrap=True),
+                        date_btn,
+                        status_text,
+                        ft.Container(content=strip_img, bgcolor=ft.Colors.BLACK, padding=10, border_radius=12),
+                        ft.Divider(),
+                        search_header,
+                        ft.Row([search_input, search_btn]),
+                        results_col,
+                    ],
+                    scroll=ft.ScrollMode.AUTO,
+                ),
+            ),
+            expand=True,
+        )
     )
 
     update_strip(date.today())
-
 
 ft.run(main)
