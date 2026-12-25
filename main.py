@@ -7,32 +7,25 @@ import requests
 import flet as ft
 
 START_DATE = date(1978, 6, 19)
-
-def get_save_dir():
-    for candidate in ["/sdcard/DCIM/garfield_comics", "/sdcard/Pictures/garfield_comics"]:
-        try:
-            os.makedirs(candidate, exist_ok=True)
-            test_file = os.path.join(candidate, ".write_test")
-            with open(test_file, "w") as f:
-                f.write("ok")
-            os.remove(test_file)
-            return candidate
-        except Exception:
-            continue
-    return "/sdcard/DCIM/garfield_comics"
+SAVE_DIR = "/sdcard/DCIM/garfield_comics"
+FALLBACK_DIR = "/sdcard/Pictures/garfield_comics"
 
 LANGS = {
     "en": {
         "title": "🐱 Garfield Archive",
+        "proto_toggle": "📰 Proto Jon (1976–1978)",
         "prev": "◀ Prev",
         "random": "🎲 Random",
         "next": "Next ▶",
         "today": "Today",
+        "latest_proto": "Latest",
         "download": "⬇ Save",
-        "year_dl_btn": "📦 Download Year",
+        "year_dl_btn": "📦 Year",
         "quality": "Quality",
         "sd": "SD (Original)",
         "hd": "HD (Upscaled)",
+        "proto_orig": "Original Scan",
+        "proto_restored": "Restored (if available)",
         "search_header": "🔍 Search Archive",
         "search_hint": "Search (e.g. lasagna, odie, monday...)",
         "search_btn": "Search",
@@ -43,6 +36,9 @@ LANGS = {
         "save_err": "Download failed",
         "lang": "Lang",
         "tap_date_hint": "Tap date to pick from calendar",
+        "proto_hint": "Prototype 'Jon' strip (1976–1978)",
+        "loading_proto": "Loading Proto Jon catalog...",
+        "proto_err": "Could not load Proto Jon catalog",
         "year_dlg_title": "Download Full Year",
         "year_label": "Select Year",
         "start_dl": "Start Download",
@@ -54,15 +50,19 @@ LANGS = {
     },
     "nl": {
         "title": "🐱 Garfield Archief",
+        "proto_toggle": "📰 Proto Jon (1976–1978)",
         "prev": "◀ Vorige",
         "random": "🎲 Random",
         "next": "Volgende ▶",
         "today": "Vandaag",
+        "latest_proto": "Laatste",
         "download": "⬇ Opslaan",
-        "year_dl_btn": "📦 Jaar Downloaden",
+        "year_dl_btn": "📦 Jaar",
         "quality": "Kwaliteit",
         "sd": "SD (Origineel)",
         "hd": "HD (Opgeschaald)",
+        "proto_orig": "Originele Scan",
+        "proto_restored": "Gerestaureerd (indien beschikbaar)",
         "search_header": "🔍 Zoeken in Archief",
         "search_hint": "Zoeken (bijv. lasagna, odie, monday...)",
         "search_btn": "Zoeken",
@@ -73,6 +73,9 @@ LANGS = {
         "save_err": "Download mislukt",
         "lang": "Taal",
         "tap_date_hint": "Tik op datum om kalender te openen",
+        "proto_hint": "Prototype 'Jon'-strip (1976–1978)",
+        "loading_proto": "Proto Jon-catalogus laden...",
+        "proto_err": "Kon Proto Jon-catalogus niet laden",
         "year_dlg_title": "Volledig Jaar Downloaden",
         "year_label": "Kies Jaar",
         "start_dl": "Start Download",
@@ -84,22 +87,46 @@ LANGS = {
     },
 }
 
+
+def get_writable_base_dir():
+    for candidate in (SAVE_DIR, FALLBACK_DIR):
+        try:
+            os.makedirs(candidate, exist_ok=True)
+            test_path = os.path.join(candidate, ".write_test")
+            with open(test_path, "w") as f:
+                f.write("ok")
+            os.remove(test_path)
+            return candidate
+        except Exception:
+            continue
+    return SAVE_DIR
+
+
 def main(page: ft.Page):
     page.title = "Garfield Archive"
     page.theme_mode = ft.ThemeMode.DARK
     page.padding = 0
 
-    state = {"date": date.today(), "lang": "en", "cancel_year": False, "downloading": False}
+    state = {
+        "date": date.today(),
+        "lang": "nl",
+        "proto_mode": False,
+        "proto_catalog": [],
+        "proto_index": 0,
+        "cancel_year": False,
+        "downloading": False,
+    }
     t = lambda key: LANGS[state["lang"]][key]
 
-    title_txt = ft.Text(size=21, weight=ft.FontWeight.BOLD, color=ft.Colors.ORANGE_400)
+    title_txt = ft.Text(size=20, weight=ft.FontWeight.BOLD, color=ft.Colors.ORANGE_400)
     date_text = ft.Text(size=18, weight=ft.FontWeight.BOLD, color=ft.Colors.ORANGE_400)
     tap_hint_text = ft.Text(size=11, color=ft.Colors.GREY_400)
+    proto_note_text = ft.Text(size=12, color=ft.Colors.AMBER_200, visible=False)
     status_text = ft.Text(size=13, color=ft.Colors.GREEN_400)
     strip_img = ft.Image(src="", fit=ft.BoxFit.CONTAIN, border_radius=8)
 
     lang_dd = ft.Dropdown(
-        value="en",
+        value="nl",
         width=105,
         dense=True,
         options=[
@@ -108,16 +135,22 @@ def main(page: ft.Page):
         ],
     )
 
+    proto_switch = ft.Switch(
+        value=False,
+        active_color=ft.Colors.ORANGE_400,
+    )
+
     qual_dd = ft.Dropdown(
         value="sd",
         width=185,
         options=[
-            ft.dropdown.Option("sd", "SD (Original)"),
-            ft.dropdown.Option("hd", "HD (Upscaled)"),
+            ft.dropdown.Option("sd", "SD (Origineel)"),
+            ft.dropdown.Option("hd", "HD (Opgeschaald)"),
         ],
     )
+
     def on_date_picked(e):
-        if e.control.value:
+        if e.control.value and not state["proto_mode"]:
             val = e.control.value
             if isinstance(val, datetime):
                 if val.tzinfo is not None:
@@ -135,12 +168,13 @@ def main(page: ft.Page):
     page.overlay.append(date_picker)
 
     def open_date_picker(e):
+        if state["proto_mode"]:
+            return
         d = state["date"]
         date_picker.value = datetime(d.year, d.month, d.day, 12, 0)
         date_picker.open = True
         page.update()
 
-    
     date_btn = ft.Container(
         content=ft.Column([date_text, tap_hint_text], spacing=2),
         on_click=open_date_picker,
@@ -149,6 +183,7 @@ def main(page: ft.Page):
         ink=True,
     )
 
+    # --- Full Year Download Popup ---
     years_list = [str(y) for y in range(date.today().year, 1977, -1)]
     year_dd = ft.Dropdown(
         value=str(date.today().year),
@@ -203,19 +238,9 @@ def main(page: ft.Page):
         page.update()
 
         def worker():
-            base_dir = get_save_dir()
+            base_dir = get_writable_base_dir()
             target_dir = os.path.join(base_dir, str(sel_year))
-            try:
-                os.makedirs(target_dir, exist_ok=True)
-            except Exception as ex:
-                state["downloading"] = False
-                year_start_btn.disabled = False
-                year_dd.disabled = False
-                year_cancel_btn.visible = False
-                year_status.value = f"{t('save_err')}: {ex}"
-                page.update()
-                return
-
+            os.makedirs(target_dir, exist_ok=True)
             saved_count = 0
 
             for idx, d in enumerate(all_days, start=1):
@@ -261,20 +286,8 @@ def main(page: ft.Page):
     year_dialog = ft.AlertDialog(
         modal=True,
         title=ft.Text(weight=ft.FontWeight.BOLD),
-        content=ft.Column(
-            [
-                year_dd,
-                year_progress,
-                year_status,
-            ],
-            tight=True,
-            spacing=12,
-        ),
-        actions=[
-            year_cancel_btn,
-            year_start_btn,
-            year_close_btn,
-        ],
+        content=ft.Column([year_dd, year_progress, year_status], tight=True, spacing=12),
+        actions=[year_cancel_btn, year_start_btn, year_close_btn],
     )
     page.overlay.append(year_dialog)
 
@@ -289,28 +302,36 @@ def main(page: ft.Page):
     prev_btn = ft.Button(on_click=lambda e: step_day(-1))
     rnd_btn = ft.Button(on_click=lambda e: pick_random(), bgcolor=ft.Colors.ORANGE_700, color=ft.Colors.WHITE)
     next_btn = ft.Button(on_click=lambda e: step_day(1))
-    today_btn = ft.OutlinedButton(on_click=lambda e: update_strip(date.today()))
+    today_btn = ft.OutlinedButton(on_click=lambda e: jump_today_or_latest())
     dl_btn = ft.Button(on_click=lambda e: download_current(), bgcolor=ft.Colors.GREEN_700, color=ft.Colors.WHITE)
     year_btn = ft.OutlinedButton(on_click=open_year_dialog)
 
+    search_section = ft.Column(spacing=8)
     search_header = ft.Text(size=18, weight=ft.FontWeight.BOLD)
     search_input = ft.TextField(expand=True)
     search_btn = ft.Button(on_click=lambda e: do_search())
     results_col = ft.Column(spacing=4)
+    search_section.controls = [search_header, ft.Row([search_input, search_btn]), results_col]
 
     def apply_language():
         title_txt.value = t("title")
+        proto_switch.label = t("proto_toggle")
         prev_btn.content = t("prev")
         rnd_btn.content = t("random")
         next_btn.content = t("next")
-        today_btn.content = t("today")
+        today_btn.content = t("latest_proto") if state["proto_mode"] else t("today")
         dl_btn.content = t("download")
         year_btn.content = t("year_dl_btn")
         qual_dd.label = t("quality")
-        qual_dd.options[0].text = t("sd")
-        qual_dd.options[1].text = t("hd")
+        if state["proto_mode"]:
+            qual_dd.options[0].text = t("proto_orig")
+            qual_dd.options[1].text = t("proto_restored")
+            tap_hint_text.value = t("proto_hint")
+        else:
+            qual_dd.options[0].text = t("sd")
+            qual_dd.options[1].text = t("hd")
+            tap_hint_text.value = t("tap_date_hint")
         lang_dd.label = t("lang")
-        tap_hint_text.value = t("tap_date_hint")
         search_header.value = t("search_header")
         search_input.label = t("search_hint")
         search_btn.content = t("search_btn")
@@ -319,6 +340,88 @@ def main(page: ft.Page):
         year_start_btn.content = t("start_dl")
         year_cancel_btn.content = t("cancel")
         year_close_btn.content = t("close")
+
+    def parse_proto_catalog(raw_json):
+        items = []
+        if isinstance(raw_json, list):
+            entries = raw_json
+        elif isinstance(raw_json, dict):
+            entries = raw_json.get("comics") or raw_json.get("items") or raw_json.get("results") or []
+            if not entries:
+                for k, v in raw_json.items():
+                    if isinstance(v, list):
+                        entries.extend(v)
+                    elif isinstance(v, dict):
+                        entries.append(v)
+        else:
+            entries = []
+
+        for entry in entries:
+            if isinstance(entry, str):
+                items.append({"id": entry, "date": entry, "variants": [{"id": entry, "image": f"/proto/{entry}.webp"}]})
+            elif isinstance(entry, dict):
+                item_id = str(entry.get("id") or entry.get("date") or "")
+                item_date = str(entry.get("date") or item_id)
+                variants = entry.get("variants") or []
+                if not variants and item_id:
+                    variants = [{"id": item_id, "image": entry.get("image") or f"/proto/{item_id}.webp", "note": entry.get("note", "")}]
+                if item_id or variants:
+                    items.append({"id": item_id, "date": item_date, "variants": variants, "note": entry.get("note", "")})
+        return items
+
+    def load_proto_catalog():
+        if state["proto_catalog"]:
+            update_proto_strip(state["proto_index"])
+            return
+        status_text.color = ft.Colors.GREY_400
+        status_text.value = t("loading_proto")
+        page.update()
+        try:
+            r = requests.get("https://garfield.land/proto/catalog.json", timeout=15)
+            if r.status_code == 200:
+                parsed = parse_proto_catalog(r.json())
+                if parsed:
+                    state["proto_catalog"] = parsed
+                    state["proto_index"] = 0
+                    status_text.value = ""
+                    update_proto_strip(0)
+                    return
+            status_text.color = ft.Colors.RED_400
+            status_text.value = f"{t('proto_err')} (HTTP {r.status_code})"
+        except Exception as ex:
+            status_text.color = ft.Colors.RED_400
+            status_text.value = f"{t('proto_err')}: {ex}"
+        page.update()
+
+    def update_proto_strip(idx):
+        catalog = state["proto_catalog"]
+        if not catalog:
+            return
+        idx = idx % len(catalog)
+        state["proto_index"] = idx
+        item = catalog[idx]
+        variants = item.get("variants", [])
+
+        chosen = variants[0] if variants else {"id": item["id"], "image": f"/proto/{item['id']}.webp"}
+        if qual_dd.value == "hd" and len(variants) > 1:
+            for v in variants:
+                if "restored" in str(v.get("id", "")).lower() or "restored" in str(v.get("image", "")).lower():
+                    chosen = v
+                    break
+
+        img_path = chosen.get("image") or f"/proto/{chosen.get('id', item['id'])}.webp"
+        if not img_path.startswith("http"):
+            img_path = f"https://garfield.land{img_path if img_path.startswith('/') else '/' + img_path}"
+
+        label_date = item.get("date") or item.get("id")
+        date_text.value = f"📰 {label_date}  ({idx + 1}/{len(catalog)})"
+        strip_img.src = img_path
+
+        note = chosen.get("note") or item.get("note") or ""
+        proto_note_text.value = note
+        proto_note_text.visible = bool(note)
+        status_text.value = ""
+        page.update()
 
     def update_strip(new_d):
         today = date.today()
@@ -330,29 +433,60 @@ def main(page: ft.Page):
         d_str = new_d.strftime("%Y-%m-%d")
         date_text.value = f"{d_str} ({new_d.strftime('%A')}) 📅"
         strip_img.src = f"https://garfield.land/{qual_dd.value}/{d_str}"
+        proto_note_text.visible = False
         status_text.value = ""
         page.update()
 
+    def on_proto_toggle(e):
+        state["proto_mode"] = bool(proto_switch.value)
+        year_btn.visible = not state["proto_mode"]
+        search_section.visible = not state["proto_mode"]
+        apply_language()
+        if state["proto_mode"]:
+            load_proto_catalog()
+        else:
+            update_strip(state["date"])
+
+    proto_switch.on_change = on_proto_toggle
+
     def step_day(delta):
-        update_strip(state["date"] + timedelta(days=delta))
+        if state["proto_mode"]:
+            update_proto_strip(state["proto_index"] + delta)
+        else:
+            update_strip(state["date"] + timedelta(days=delta))
 
     def pick_random():
-        today = date.today()
-        offset = random.randint(0, (today - START_DATE).days)
-        update_strip(START_DATE + timedelta(days=offset))
+        if state["proto_mode"]:
+            if state["proto_catalog"]:
+                update_proto_strip(random.randint(0, len(state["proto_catalog"]) - 1))
+        else:
+            today = date.today()
+            offset = random.randint(0, (today - START_DATE).days)
+            update_strip(START_DATE + timedelta(days=offset))
+
+    def jump_today_or_latest():
+        if state["proto_mode"]:
+            if state["proto_catalog"]:
+                update_proto_strip(len(state["proto_catalog"]) - 1)
+        else:
+            update_strip(date.today())
 
     def download_current():
-        d_str = state["date"].strftime("%Y-%m-%d")
-        year_str = state["date"].strftime("%Y")
-        qual = qual_dd.value
-        url = f"https://garfield.land/{qual}/{d_str}"
+        url = strip_img.src
+        if not url:
+            return
         try:
             r = requests.get(url, timeout=15)
             if r.status_code == 200:
-                base_dir = get_save_dir()
-                target_dir = os.path.join(base_dir, year_str)
+                base_dir = get_writable_base_dir()
+                if state["proto_mode"]:
+                    target_dir = os.path.join(base_dir, "proto_jon")
+                    filename = os.path.basename(url.split("?")[0]) or "proto_jon.webp"
+                else:
+                    target_dir = os.path.join(base_dir, state["date"].strftime("%Y"))
+                    filename = f"{state['date'].strftime('%Y-%m-%d')}.webp"
                 os.makedirs(target_dir, exist_ok=True)
-                file_path = os.path.join(target_dir, f"{d_str}.webp")
+                file_path = os.path.join(target_dir, filename)
                 with open(file_path, "wb") as f:
                     f.write(r.content)
                 status_text.color = ft.Colors.GREEN_400
@@ -397,8 +531,14 @@ def main(page: ft.Page):
         apply_language()
         page.update()
 
+    def on_qual_change(e):
+        if state["proto_mode"]:
+            update_proto_strip(state["proto_index"])
+        else:
+            update_strip(state["date"])
+
     lang_dd.on_select = on_lang_change
-    qual_dd.on_select = lambda e: update_strip(state["date"])
+    qual_dd.on_select = on_qual_change
     search_input.on_submit = lambda e: do_search()
 
     apply_language()
@@ -410,15 +550,15 @@ def main(page: ft.Page):
                 content=ft.Column(
                     [
                         ft.Row([title_txt, lang_dd], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
+                        ft.Row([proto_switch]),
                         ft.Row([prev_btn, rnd_btn, next_btn, today_btn], wrap=True),
                         ft.Row([qual_dd, dl_btn, year_btn], wrap=True),
                         date_btn,
+                        proto_note_text,
                         status_text,
                         ft.Container(content=strip_img, bgcolor=ft.Colors.BLACK, padding=10, border_radius=12),
                         ft.Divider(),
-                        search_header,
-                        ft.Row([search_input, search_btn]),
-                        results_col,
+                        search_section,
                     ],
                     scroll=ft.ScrollMode.AUTO,
                 ),
