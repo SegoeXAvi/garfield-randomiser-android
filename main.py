@@ -25,7 +25,7 @@ LANGS = {
         "sd": "SD (Original)",
         "hd": "HD (Upscaled)",
         "proto_orig": "Original Scan",
-        "proto_restored": "Restored (if available)",
+        "proto_restored": "Restored / Alt (if available)",
         "search_header": "🔍 Search Archive",
         "search_hint": "Search (e.g. lasagna, odie, monday...)",
         "search_btn": "Search",
@@ -38,7 +38,6 @@ LANGS = {
         "tap_date_hint": "Tap date to pick from calendar",
         "proto_hint": "Prototype 'Jon' strip (1976–1978)",
         "loading_proto": "Loading Proto Jon catalog...",
-        "proto_err": "Could not load Proto Jon catalog",
         "year_dlg_title": "Download Full Year",
         "year_label": "Select Year",
         "start_dl": "Start Download",
@@ -62,7 +61,7 @@ LANGS = {
         "sd": "SD (Origineel)",
         "hd": "HD (Opgeschaald)",
         "proto_orig": "Originele Scan",
-        "proto_restored": "Gerestaureerd (indien beschikbaar)",
+        "proto_restored": "Gerestaureerd / Alt (indien beschikbaar)",
         "search_header": "🔍 Zoeken in Archief",
         "search_hint": "Zoeken (bijv. lasagna, odie, monday...)",
         "search_btn": "Zoeken",
@@ -75,7 +74,6 @@ LANGS = {
         "tap_date_hint": "Tik op datum om kalender te openen",
         "proto_hint": "Prototype 'Jon'-strip (1976–1978)",
         "loading_proto": "Proto Jon-catalogus laden...",
-        "proto_err": "Kon Proto Jon-catalogus niet laden",
         "year_dlg_title": "Volledig Jaar Downloaden",
         "year_label": "Kies Jaar",
         "start_dl": "Start Download",
@@ -86,6 +84,114 @@ LANGS = {
         "year_cancelled": "Geannuleerd",
     },
 }
+
+FALLBACK_PROTO_IDS = [
+    ("1976-01-08", [{"id": "1976-01-08", "image": "/proto/1976-01-08.webp", "note": "First published appearance of Garfield and Jon Arbuckle. The strip was originally published under the title Jon."}]),
+    ("1976-01-15", [{"id": "1976-01-15", "image": "/proto/1976-01-15.webp", "note": "Earliest surviving lasagna gag: Jon offers Garfield lasagna, establishing the association almost immediately."}]),
+    ("1976-01-22", [{"id": "1976-01-22", "image": "/proto/1976-01-22.webp", "note": "First appearance of Lyman in the surviving prototype run."}]),
+    ("1976-01-29", [{"id": "1976-01-29", "image": "/proto/1976-01-29.webp", "note": "First appearance of Lyman's dog in the surviving prototype run; he is not named yet."}]),
+    ("1976-02-05", [{"id": "1976-02-05", "image": "/proto/1976-02-05.webp", "note": "Lyman's dog is first named Spot."}]),
+    ("1976-02-12", [{"id": "1976-02-12", "image": "/proto/1976-02-12.webp"}]),
+    ("1976-02-19", [{"id": "1976-02-19", "image": "/proto/1976-02-19.webp"}, {"id": "1976-02-19_2", "image": "/proto/1976-02-19_2.webp", "note": "Undated extra strip grouped with the February 19 material in the source."}]),
+    ("1976-03-04", [{"id": "1976-03-04", "image": "/proto/1976-03-04.webp"}]),
+    ("1976-03-11", [{"id": "1976-03-11", "image": "/proto/1976-03-11.webp"}]),
+    ("1976-03-18", [{"id": "1976-03-18", "image": "/proto/1976-03-18.webp"}]),
+    ("1976-03-25", [{"id": "1976-03-25", "image": "/proto/1976-03-25.webp"}]),
+    ("1976-04-01", [{"id": "1976-04-01", "image": "/proto/1976-04-01.webp"}]),
+    ("1976-04-08", [{"id": "1976-04-08", "image": "/proto/1976-04-08.webp"}]),
+    ("1976-04-15", [{"id": "1976-04-15", "image": "/proto/1976-04-15.webp", "note": "Special Easter greeting, drawn as a single wide illustration rather than the usual multi-panel strip."}]),
+    ("1976-04-22", [{"id": "1976-04-22", "image": "/proto/1976-04-22.webp"}]),
+    ("1976-04-29", [{"id": "1976-04-29", "image": "/proto/1976-04-29.webp"}]),
+    ("1976-05-06", [{"id": "1976-05-06", "image": "/proto/1976-05-06.webp"}]),
+    ("1976-05-13", [{"id": "1976-05-13", "image": "/proto/1976-05-13.webp"}]),
+    ("1976-05-20", [{"id": "1976-05-20", "image": "/proto/1976-05-20.webp"}]),
+    ("1976-05-27", [{"id": "1976-05-27", "image": "/proto/1976-05-27.webp"}]),
+    ("1976-06-03", [{"id": "1976-06-03", "image": "/proto/1976-06-03.webp"}]),
+    ("1976-06-10", [{"id": "1976-06-10", "image": "/proto/1976-06-10.webp"}]),
+    ("1976-06-17", [{"id": "1976-06-17", "image": "/proto/1976-06-17.webp"}]),
+    ("1976-06-24", [{"id": "1976-06-24", "image": "/proto/1976-06-24.webp"}]),
+    ("1976-07-01", [{"id": "1976-07-01", "image": "/proto/1976-07-01.webp", "note": "Special Fourth of July strip with an expanded final panel and holiday greeting."}]),
+    ("1976-07-08", [{"id": "1976-07-08", "image": "/proto/1976-07-08.webp"}]),
+    ("1976-07-15", [{"id": "1976-07-15", "image": "/proto/1976-07-15.webp", "note": "Original damaged newspaper source (misprinted as 1978)."}, {"id": "1976-07-15_restored", "image": "/proto/1976-07-15_restored.webp", "note": "Restored from damaged newspaper source."}]),
+    ("1976-07-22", [{"id": "1976-07-22", "image": "/proto/1976-07-22.webp"}]),
+    ("1976-07-29", [{"id": "1976-07-29", "image": "/proto/1976-07-29.webp"}]),
+    ("1976-08-05", [{"id": "1976-08-05", "image": "/proto/1976-08-05.webp"}]),
+    ("1976-08-12", [{"id": "1976-08-12", "image": "/proto/1976-08-12.webp"}]),
+    ("1976-08-19", [{"id": "1976-08-19", "image": "/proto/1976-08-19.webp"}]),
+    ("1976-08-26", [{"id": "1976-08-26", "image": "/proto/1976-08-26.webp"}]),
+    ("1976-09-02", [{"id": "1976-09-02", "image": "/proto/1976-09-02.webp"}]),
+    ("1976-09-16", [{"id": "1976-09-16", "image": "/proto/1976-09-16.webp"}]),
+    ("1976-09-23", [{"id": "1976-09-23", "image": "/proto/1976-09-23.webp"}]),
+    ("1976-09-30", [{"id": "1976-09-30", "image": "/proto/1976-09-30.webp"}]),
+    ("1976-10-07", [{"id": "1976-10-07", "image": "/proto/1976-10-07.webp"}]),
+    ("1976-10-14", [{"id": "1976-10-14", "image": "/proto/1976-10-14.webp", "note": "Physical-paper source of the pipe gag (redrawn July 27, 1978)."}, {"id": "1976-10-14_digital", "image": "/proto/1976-10-14_digital.webp", "note": "Digital source of the pipe gag."}]),
+    ("1976-10-21", [{"id": "1976-10-21", "image": "/proto/1976-10-21.webp"}]),
+    ("1976-10-28", [{"id": "1976-10-28", "image": "/proto/1976-10-28.webp"}]),
+    ("1976-11-04", [{"id": "1976-11-04", "image": "/proto/1976-11-04.webp"}]),
+    ("1976-11-11", [{"id": "1976-11-11", "image": "/proto/1976-11-11.webp", "note": "Early Garfield birthday strip; Jon wishes Garfield a happy birthday."}]),
+    ("1976-11-18", [{"id": "1976-11-18", "image": "/proto/1976-11-18.webp"}]),
+    ("1976-11-25", [{"id": "1976-11-25", "image": "/proto/1976-11-25.webp"}]),
+    ("1976-12-02", [{"id": "1976-12-02", "image": "/proto/1976-12-02.webp"}]),
+    ("1976-12-16", [{"id": "1976-12-16", "image": "/proto/1976-12-16.webp"}]),
+    ("1976-12-23", [{"id": "1976-12-23", "image": "/proto/1976-12-23.webp", "note": "Original damaged source."}, {"id": "1976-12-23_restored", "image": "/proto/1976-12-23_restored.webp", "note": "Restored from damaged source."}]),
+    ("1976-12-30", [{"id": "1976-12-30", "image": "/proto/1976-12-30.webp"}]),
+    ("1977-01-06", [{"id": "1977-01-06", "image": "/proto/1977-01-06.webp"}]),
+    ("1977-01-13", [{"id": "1977-01-13", "image": "/proto/1977-01-13.webp"}]),
+    ("1977-01-27", [{"id": "1977-01-27", "image": "/proto/1977-01-27.webp", "note": "First named appearance of Irma."}]),
+    ("1977-02-03", [{"id": "1977-02-03", "image": "/proto/1977-02-03.webp"}]),
+    ("1977-02-10", [{"id": "1977-02-10", "image": "/proto/1977-02-10.webp"}]),
+    ("1977-02-17", [{"id": "1977-02-17", "image": "/proto/1977-02-17.webp", "note": "Printed without the Jon series title."}]),
+    ("1977-02-24", [{"id": "1977-02-24", "image": "/proto/1977-02-24.webp"}]),
+    ("1977-03-03", [{"id": "1977-03-03", "image": "/proto/1977-03-03.webp", "note": "Original damaged source."}, {"id": "1977-03-03_restored", "image": "/proto/1977-03-03_restored.webp", "note": "Restored from damaged source."}]),
+    ("1977-03-10", [{"id": "1977-03-10", "image": "/proto/1977-03-10.webp", "note": "First named appearance of Liz."}]),
+    ("1977-03-17", [{"id": "1977-03-17", "image": "/proto/1977-03-17.webp"}]),
+    ("1977-03-24", [{"id": "1977-03-24", "image": "/proto/1977-03-24.webp"}]),
+    ("1977-03-31", [{"id": "1977-03-31", "image": "/proto/1977-03-31.webp"}]),
+    ("1977-04-07", [{"id": "1977-04-07", "image": "/proto/1977-04-07.webp"}]),
+    ("1977-04-14", [{"id": "1977-04-14", "image": "/proto/1977-04-14.webp"}]),
+    ("1977-04-21", [{"id": "1977-04-21", "image": "/proto/1977-04-21.webp"}]),
+    ("1977-04-28", [{"id": "1977-04-28", "image": "/proto/1977-04-28.webp"}]),
+    ("1977-05-05", [{"id": "1977-05-05", "image": "/proto/1977-05-05.webp"}]),
+    ("1977-05-12", [{"id": "1977-05-12", "image": "/proto/1977-05-12.webp"}]),
+    ("1977-05-26", [{"id": "1977-05-26", "image": "/proto/1977-05-26.webp"}]),
+    ("1977-06-02", [{"id": "1977-06-02_1", "image": "/proto/1977-06-02_1.webp", "note": "Source scan 1 of 2."}, {"id": "1977-06-02_2", "image": "/proto/1977-06-02_2.webp", "note": "Source scan 2 of 2."}]),
+    ("1977-06-09", [{"id": "1977-06-09", "image": "/proto/1977-06-09.webp"}]),
+    ("1977-06-16", [{"id": "1977-06-16", "image": "/proto/1977-06-16.webp"}]),
+    ("1977-06-23", [{"id": "1977-06-23", "image": "/proto/1977-06-23.webp"}]),
+    ("1977-06-30", [{"id": "1977-06-30", "image": "/proto/1977-06-30.webp"}]),
+    ("1977-07-07", [{"id": "1977-07-07", "image": "/proto/1977-07-07.webp"}]),
+    ("1977-07-14", [{"id": "1977-07-14", "image": "/proto/1977-07-14.webp"}]),
+    ("1977-07-28", [{"id": "1977-07-28", "image": "/proto/1977-07-28.webp"}]),
+    ("1977-08-04", [{"id": "1977-08-04", "image": "/proto/1977-08-04.webp"}]),
+    ("1977-08-11", [{"id": "1977-08-11", "image": "/proto/1977-08-11.webp"}]),
+    ("1977-08-18", [{"id": "1977-08-18", "image": "/proto/1977-08-18.webp"}]),
+    ("1977-08-25", [{"id": "1977-08-25", "image": "/proto/1977-08-25.webp", "note": "Last surviving installment under the Jon title before rename to Garfield."}]),
+    ("1977-09-01", [{"id": "1977-09-01", "image": "/proto/1977-09-01.webp", "note": "Physical-paper source of first installment under the Garfield title."}, {"id": "1977-09-01_digital", "image": "/proto/1977-09-01_digital.webp", "note": "Digital source of first installment under the Garfield title."}]),
+    ("1977-09-08", [{"id": "1977-09-08", "image": "/proto/1977-09-08.webp"}]),
+    ("1977-09-15", [{"id": "1977-09-15", "image": "/proto/1977-09-15.webp"}]),
+    ("1977-09-22", [{"id": "1977-09-22", "image": "/proto/1977-09-22.webp"}]),
+    ("1977-09-29", [{"id": "1977-09-29", "image": "/proto/1977-09-29.webp"}]),
+    ("1977-10-06", [{"id": "1977-10-06", "image": "/proto/1977-10-06.webp"}]),
+    ("1977-10-13", [{"id": "1977-10-13", "image": "/proto/1977-10-13.webp"}]),
+    ("1977-10-20", [{"id": "1977-10-20", "image": "/proto/1977-10-20.webp"}]),
+    ("1977-10-27", [{"id": "1977-10-27", "image": "/proto/1977-10-27.webp"}]),
+    ("1977-11-03", [{"id": "1977-11-03", "image": "/proto/1977-11-03.webp"}]),
+    ("1977-11-10", [{"id": "1977-11-10", "image": "/proto/1977-11-10.webp"}]),
+    ("1977-11-17", [{"id": "1977-11-17", "image": "/proto/1977-11-17.webp"}]),
+    ("1977-11-24", [{"id": "1977-11-24", "image": "/proto/1977-11-24.webp"}]),
+    ("1977-12-01", [{"id": "1977-12-01", "image": "/proto/1977-12-01.webp"}]),
+    ("1977-12-15", [{"id": "1977-12-15", "image": "/proto/1977-12-15.webp"}]),
+    ("1977-12-22", [{"id": "1977-12-22", "image": "/proto/1977-12-22.webp"}]),
+    ("1977-12-29", [{"id": "1977-12-29", "image": "/proto/1977-12-29.webp"}]),
+    ("1978-01-05", [{"id": "1978-01-05", "image": "/proto/1978-01-05.webp"}]),
+    ("1978-01-12", [{"id": "1978-01-12", "image": "/proto/1978-01-12.webp"}]),
+    ("1978-01-26", [{"id": "1978-01-26", "image": "/proto/1978-01-26.webp"}]),
+    ("1978-02-02", [{"id": "1978-02-02", "image": "/proto/1978-02-02.webp"}]),
+    ("1978-02-09", [{"id": "1978-02-09", "image": "/proto/1978-02-09.webp"}]),
+    ("1978-02-16", [{"id": "1978-02-16", "image": "/proto/1978-02-16.webp", "note": "Last dated weekly prototype-era Garfield strip."}]),
+    ("1978-10-16", [{"id": "1978-10-16_exclusive", "image": "/proto/1978-10-16_exclusive.webp", "note": "Chicago Sun-Times exclusive created after Garfield was reinstated."}]),
+    ("1978 (Bonus)", [{"id": "1978", "image": "/proto/1978.webp", "note": "Undated 1978 United Feature Syndicate material containing two Garfield strips."}]),
+]
 
 
 def get_writable_base_dir():
@@ -142,7 +248,7 @@ def main(page: ft.Page):
 
     qual_dd = ft.Dropdown(
         value="sd",
-        width=185,
+        width=210,
         options=[
             ft.dropdown.Option("sd", "SD (Origineel)"),
             ft.dropdown.Option("hd", "HD (Opgeschaald)"),
@@ -348,7 +454,7 @@ def main(page: ft.Page):
         elif isinstance(raw_json, dict):
             entries = raw_json.get("comics") or raw_json.get("items") or raw_json.get("results") or []
             if not entries:
-                for k, v in raw_json.items():
+                for _, v in raw_json.items():
                     if isinstance(v, list):
                         entries.extend(v)
                     elif isinstance(v, dict):
@@ -373,25 +479,21 @@ def main(page: ft.Page):
         if state["proto_catalog"]:
             update_proto_strip(state["proto_index"])
             return
-        status_text.color = ft.Colors.GREY_400
-        status_text.value = t("loading_proto")
-        page.update()
-        try:
-            r = requests.get("https://garfield.land/proto/catalog.json", timeout=15)
-            if r.status_code == 200:
-                parsed = parse_proto_catalog(r.json())
-                if parsed:
-                    state["proto_catalog"] = parsed
-                    state["proto_index"] = 0
-                    status_text.value = ""
-                    update_proto_strip(0)
-                    return
-            status_text.color = ft.Colors.RED_400
-            status_text.value = f"{t('proto_err')} (HTTP {r.status_code})"
-        except Exception as ex:
-            status_text.color = ft.Colors.RED_400
-            status_text.value = f"{t('proto_err')}: {ex}"
-        page.update()
+        for endpoint in ("https://garfield.land/proto/index.json", "https://garfield.land/proto.json"):
+            try:
+                r = requests.get(endpoint, timeout=8)
+                if r.status_code == 200:
+                    parsed = parse_proto_catalog(r.json())
+                    if parsed:
+                        state["proto_catalog"] = parsed
+                        state["proto_index"] = 0
+                        update_proto_strip(0)
+                        return
+            except Exception:
+                pass
+        state["proto_catalog"] = [{"id": d, "date": d, "variants": v} for d, v in FALLBACK_PROTO_IDS]
+        state["proto_index"] = 0
+        update_proto_strip(0)
 
     def update_proto_strip(idx):
         catalog = state["proto_catalog"]
@@ -404,10 +506,7 @@ def main(page: ft.Page):
 
         chosen = variants[0] if variants else {"id": item["id"], "image": f"/proto/{item['id']}.webp"}
         if qual_dd.value == "hd" and len(variants) > 1:
-            for v in variants:
-                if "restored" in str(v.get("id", "")).lower() or "restored" in str(v.get("image", "")).lower():
-                    chosen = v
-                    break
+            chosen = variants[-1]
 
         img_path = chosen.get("image") or f"/proto/{chosen.get('id', item['id'])}.webp"
         if not img_path.startswith("http"):
@@ -568,5 +667,6 @@ def main(page: ft.Page):
     )
 
     update_strip(date.today())
+
 
 ft.run(main)
